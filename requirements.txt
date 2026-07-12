@@ -1,7 +1,8 @@
 fastapi
 uvicorn[standard]
 python-multipart
-demucs
+# Meta's original demucs repo is archived; install from the maintainer's active fork.
+git+https://github.com/adefossez/demucs#egg=demucs
 numpy
 google-genai
 python-dotenv
