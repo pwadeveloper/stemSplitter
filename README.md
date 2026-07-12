@@ -84,24 +84,31 @@ one-click launchers below.
 ### ⚡ One-Click Server Launchers
 
 Two launcher files live in the project root so you never have to type the
-startup commands again — after a computer restart, just double-click:
+startup commands again — after a computer restart, just double-click. Each one
+starts **both** the backend (port 8000) and the web dashboard
+(http://localhost:3000):
 
 | OS | File | What it does |
 |---|---|---|
-| macOS | `start_server.command` | Opens Terminal, activates `.venv`, starts the server |
-| Windows | `start_server.bat` | Opens Command Prompt, activates `.venv`, starts the server |
+| macOS | `start_server.command` | Opens Terminal, starts the dashboard in the background, then the backend |
+| Windows | `start_server.bat` | Starts the dashboard in its own window, then the backend |
 
 **How to use:**
 
 1. Double-click the launcher for your OS in the project root.
 2. A terminal window opens and prints
    `Starting Stem Splitter backend at http://127.0.0.1:8000`.
-   The server is ready — minimize the window and get to work.
+   Give the dashboard a few seconds, then open **http://localhost:3000** —
+   you're ready to work.
    (On the very first boot it may first ask you to paste your
-   `GEMINI_API_KEY` — do that right in the same window; it's a one-time step.)
+   `GEMINI_API_KEY` — do that right in the same window; it's a one-time step.
+   If the web dashboard's dependencies aren't installed yet, the launcher
+   runs `npm install` for you first — also one-time. Node.js must be
+   installed; without it the launcher still starts the backend.)
 3. **Leave the window open** while you edit; closing it (or pressing `Ctrl+C`)
-   stops the server. If something fails, the window stays open so you can
-   read the error instead of it flashing away.
+   stops the servers (on Windows, close the dashboard's own window too). If
+   something fails, the window stays open so you can read the error instead
+   of it flashing away.
 
 **First-run notes (macOS only):**
 
