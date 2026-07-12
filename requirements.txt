@@ -1,0 +1,7 @@
+fastapi
+uvicorn[standard]
+python-multipart
+demucs
+numpy
+google-genai
+python-dotenv

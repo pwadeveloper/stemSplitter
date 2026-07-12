@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+temp_uploads/
+.env
+.gstack/
+
+# Track stem folder structure (via .gitkeep) but never the audio files.
+stems/**/*.wav
+
+# Local logs
+*.log
+
+# macOS
+.DS_Store
