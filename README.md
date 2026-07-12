@@ -32,55 +32,59 @@ Notes:
 - The first separation downloads the `htdemucs_6s` model weights, so it is slow once.
 - Separation runs on the CPU and takes roughly the length of the track.
 
-## DaVinci Resolve integration
+## 🎛️ DaVinci Resolve Studio Quickstart
 
-`resolve_stem_splitter.py` separates the first audio clip in the Media Pool's
-active bin and imports the six stems into a new sub-bin — without leaving Resolve.
+For editors who want isolated stems inside Resolve and nothing else — no web UI
+required. Three steps: check the prerequisites, boot the backend once, install
+the script. After that it's a single menu click per song.
 
-### Setup (one time)
+### 1. Prerequisites
 
-1. Copy `resolve_stem_splitter.py` into Resolve's scripts folder:
+- **DaVinci Resolve Studio** (paid version) — required for Python scripting.
+- **Enable scripting**: Preferences → System → General → set
+  **External Scripting Using** to **Local**.
+- **Python 3.9+** installed on your system.
 
-   | OS | Path |
-   |---|---|
-   | macOS | `/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/` |
-   | Windows | `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\` |
-   | Linux | `/opt/resolve/Fusion/Scripts/Utility/` |
+### 2. Backend Setup
 
-   (The per-user macOS equivalent under `~/Library/Application Support/...` also works.
-   Using `Scripts/Comp` instead of `Scripts/Utility` lists it under the Comp submenu.)
+From the repository root:
 
-2. Restart Resolve (or reopen the menu). The script appears under
-   **Workspace → Scripts → Utility → resolve_stem_splitter**.
-
-The script uses only Python's standard library — no pip installs are needed in
-Resolve's Python environment. If you run it from an external terminal instead of
-the menu, enable external scripting first (Preferences → System → General →
-External scripting using: Local).
-
-### Workflow
-
-1. Start the backend on this machine: `uvicorn main:app` (port 8000).
-2. In Resolve, select the Media Pool bin containing your song (`.mp3` or `.wav`).
-3. Open the Console (**Workspace → Console**) to watch progress.
-4. Run **Workspace → Scripts → Utility → resolve_stem_splitter**.
-
-The script then:
-- finds the first `.mp3`/`.wav` clip in the active bin and reads its file path from disk,
-- sends the path to `POST /separate-local` (no file upload — both apps share the disk),
-- polls the job every 5 s, printing elapsed time while HTDemucs runs
-  (expect roughly the track's length on CPU),
-- creates a sub-bin named `<clip> — stems` inside the active bin, and
-- imports all six `.wav` stems into it via `AddItemListToMediaPool`.
-
-Console output on success ends with:
-
+```bash
+python3 -m venv .venv
+source .venv/bin/activate                    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+echo 'GEMINI_API_KEY=your-key-here' > .env   # optional — powers song-key detection
+uvicorn main:app
 ```
-Separation complete — 6 stems generated.
-Imported 6 stems into bin '<clip> — stems':
-  vocals  .../stems/htdemucs_6s/<track>/vocals.wav
-  ...
-```
+
+**Leave this terminal running.** The script talks to it at `http://127.0.0.1:8000`.
+
+### 3. Script Installation & Workflow
+
+**Install the script** (one time) — copy `resolve_stem_splitter.py` to:
+
+| OS | Path |
+|---|---|
+| macOS | `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/` |
+| Windows | `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\` |
+
+Restart Resolve (or reopen the menu) and it appears in the Scripts menu.
+No pip installs are needed — the script is pure Python standard library.
+
+**Daily workflow:**
+
+1. Keep the `uvicorn` terminal running in the background.
+2. In the **Media Pool**, select the bin containing your target audio track
+   (`.mp3` or `.wav` — for video clips, extract/export the audio first).
+3. Run **Workspace → Scripts → Utility → resolve_stem_splitter**.
+4. A new **`[Stems]`** sub-bin appears automatically with all **6 isolated
+   tracks** — vocals, drums, bass, guitar, piano, other — each the full length
+   of the source, so they stay perfectly aligned when placed on the timeline.
+
+> **Tip:** Open **Workspace → Console** before running to watch live progress.
+> Separation runs on the CPU and takes roughly the length of the song; the
+> console prints elapsed time every few seconds, ending with
+> `Imported 6 stems into bin '<clip> [Stems]'`.
 
 ## HTTP API
 
