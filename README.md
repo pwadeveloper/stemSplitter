@@ -59,14 +59,39 @@ uvicorn main:app
 
 **Leave this terminal running.** The script talks to it at `http://127.0.0.1:8000`.
 
-**After a computer restart** you don't need to open a terminal manually — just
-double-click the launcher in the project root to wake the server up:
+The setup above is needed **once**. For every day after that, use the
+one-click launchers below.
 
-- **macOS**: `start_server.command`
-- **Windows**: `start_server.bat`
+### ⚡ One-Click Server Launchers
 
-> **Note (macOS):** the first time only, you may need to grant the launcher
-> execute permission — run `chmod +x start_server.command` in a terminal once.
+Two launcher files live in the project root so you never have to type the
+startup commands again — after a computer restart, just double-click:
+
+| OS | File | What it does |
+|---|---|---|
+| macOS | `start_server.command` | Opens Terminal, activates `.venv`, starts the server |
+| Windows | `start_server.bat` | Opens Command Prompt, activates `.venv`, starts the server |
+
+**How to use:**
+
+1. Double-click the launcher for your OS in the project root.
+2. A terminal window opens and prints
+   `Starting Stem Splitter backend at http://127.0.0.1:8000`.
+   The server is ready — minimize the window and get to work.
+3. **Leave the window open** while you edit; closing it (or pressing `Ctrl+C`)
+   stops the server. If something fails, the window stays open so you can
+   read the error instead of it flashing away.
+
+**First-run notes (macOS only):**
+
+- If double-clicking does nothing, grant execute permission once:
+  `chmod +x start_server.command` in a terminal. (Cloning with `git` preserves
+  the permission; downloading the repo as a ZIP strips it.)
+- If Gatekeeper warns about an unidentified developer, right-click the file →
+  **Open** → **Open** — also needed only once.
+
+**Troubleshooting:** if the window shows `ERROR: .venv not found`, the one-time
+Backend Setup above hasn't been run yet in this folder.
 
 ### 3. Script Installation & Workflow
 
