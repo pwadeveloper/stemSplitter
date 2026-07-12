@@ -8,8 +8,11 @@ Split a song into six stems — **vocals, drums, bass, guitar, piano, other** �
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env  # then add your GEMINI_API_KEY (for song-key detection)
 ```
+
+No manual `.env` setup needed — the first time the server starts, it asks for
+your `GEMINI_API_KEY` (used for song-key detection) and saves it to `.env` for
+you. See **First boot** below.
 
 ## Run
 
@@ -24,6 +27,17 @@ Web client (port 3000 — proxies `/api/*` to the backend, no CORS needed):
 ```bash
 cd client && npm run dev
 ```
+
+**First boot:** if no `GEMINI_API_KEY` is configured yet, the server pauses and
+prompts:
+
+```
+🔑 GEMINI_API_KEY not found. Please paste your API key from AI Studio to complete setup:
+```
+
+Paste a key from [AI Studio](https://aistudio.google.com/apikey) and hit Enter —
+it's saved to `.env` automatically and never asked for again. Press Enter to
+skip: stem separation works without it, only song-key detection needs it.
 
 Open http://localhost:3000 and drop an `.mp3`/`.wav` on the page: you get six stem players, the song's key (detected by Gemini from the harmonic stem), and an "Export all" ZIP download.
 
@@ -83,6 +97,8 @@ startup commands again — after a computer restart, just double-click:
 2. A terminal window opens and prints
    `Starting Stem Splitter backend at http://127.0.0.1:8000`.
    The server is ready — minimize the window and get to work.
+   (On the very first boot it may first ask you to paste your
+   `GEMINI_API_KEY` — do that right in the same window; it's a one-time step.)
 3. **Leave the window open** while you edit; closing it (or pressing `Ctrl+C`)
    stops the server. If something fails, the window stays open so you can
    read the error instead of it flashing away.
@@ -154,7 +170,7 @@ request runs long):
 - `POST /separate-local` — JSON `{"file_path": "/abs/path.mp3"}` for files already on disk
 - `GET /jobs/{job_id}` — `{"status": "processing" | "done" | "error", ...}`
 
-Song key (Gemini; requires `GEMINI_API_KEY` in `.env`; only paths inside `stems/` are accepted; the uploaded file is deleted from the Gemini File API after analysis):
+Song key (Gemini; requires `GEMINI_API_KEY` — the server prompts for it on first boot and stores it in `.env`; only paths inside `stems/` are accepted; the uploaded file is deleted from the Gemini File API after analysis):
 
 ```bash
 curl -X POST http://127.0.0.1:8000/analyze-vocals \
