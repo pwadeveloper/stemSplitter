@@ -1,6 +1,8 @@
 """FastAPI app: upload an audio file, split it into stems with HTDemucs."""
 
 import io
+import os
+import sys
 import threading
 import uuid
 import zipfile
@@ -25,6 +27,58 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 UPLOADS_DIR = BASE_DIR / "temp_uploads"
+
+
+def _ensure_gemini_api_key() -> None:
+    """First-run setup: prompt for a missing GEMINI_API_KEY and persist it.
+
+    Runs before the app initializes. If the key is absent from both the
+    environment and .env, ask for it interactively, save it to .env in the
+    project root (appending when the file already exists), and load it into
+    the running environment so the server starts fully configured.
+    """
+    if os.environ.get("GEMINI_API_KEY"):
+        return
+
+    # Headless run (no terminal to answer the prompt): warn and continue —
+    # separation still works, only song-key detection needs the key.
+    if not sys.stdin.isatty():
+        print(
+            "WARNING: GEMINI_API_KEY is not set. Song-key detection will be "
+            "unavailable until you add it to .env.",
+            file=sys.stderr,
+        )
+        return
+
+    try:
+        key = input(
+            "🔑 GEMINI_API_KEY not found. Please paste your API key from "
+            "AI Studio to complete setup: "
+        ).strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\nSkipping — song-key detection will be unavailable.", file=sys.stderr)
+        return
+
+    if not key:
+        print("No key entered — song-key detection will be unavailable.", file=sys.stderr)
+        return
+
+    env_path = BASE_DIR / ".env"
+    # Append rather than overwrite so other variables in .env survive; make
+    # sure we start on a fresh line if the file lacks a trailing newline.
+    prefix = ""
+    if env_path.exists():
+        existing = env_path.read_text()
+        if existing and not existing.endswith("\n"):
+            prefix = "\n"
+    with env_path.open("a") as env_file:
+        env_file.write(f"{prefix}GEMINI_API_KEY={key}\n")
+
+    os.environ["GEMINI_API_KEY"] = key
+    print(f"✓ Saved to {env_path} — setup complete.")
+
+
+_ensure_gemini_api_key()
 
 ALLOWED_EXTENSIONS = {".mp3", ".wav"}
 CHUNK_SIZE = 1024 * 1024  # 1 MiB

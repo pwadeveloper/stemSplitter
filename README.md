@@ -53,9 +53,14 @@ From the repository root:
 python3 -m venv .venv
 source .venv/bin/activate                    # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-echo 'GEMINI_API_KEY=your-key-here' > .env   # optional — powers song-key detection
 uvicorn main:app
 ```
+
+No need to create `.env` by hand: on first boot the server detects a missing
+`GEMINI_API_KEY`, prompts you to paste one (from
+[AI Studio](https://aistudio.google.com/apikey)), and saves it to `.env`
+automatically. Press Enter to skip — separation works without it; only
+song-key detection needs the key.
 
 **Leave this terminal running.** The script talks to it at `http://127.0.0.1:8000`.
 
