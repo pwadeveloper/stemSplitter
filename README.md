@@ -59,6 +59,15 @@ uvicorn main:app
 
 **Leave this terminal running.** The script talks to it at `http://127.0.0.1:8000`.
 
+**After a computer restart** you don't need to open a terminal manually — just
+double-click the launcher in the project root to wake the server up:
+
+- **macOS**: `start_server.command`
+- **Windows**: `start_server.bat`
+
+> **Note (macOS):** the first time only, you may need to grant the launcher
+> execute permission — run `chmod +x start_server.command` in a terminal once.
+
 ### 3. Script Installation & Workflow
 
 **Install the script** (one time) — copy `resolve_stem_splitter.py` to:
